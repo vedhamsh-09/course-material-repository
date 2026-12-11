@@ -1,0 +1,5 @@
+import { Router } from 'express'; import Enrollment from '../models/Enrollment.js'; import Course from '../models/Course.js'; import { authenticate, allow } from '../middleware/auth.js';
+const r=Router();
+r.get('/my-courses',authenticate,allow('student'),async(req,res,next)=>{try{res.json({courses:await Enrollment.find({studentId:req.user._id,status:'active'}).populate({path:'courseId',populate:{path:'facultyId',select:'name'}})})}catch(e){next(e)}});
+r.post('/',authenticate,allow('student'),async(req,res,next)=>{try{const course=await Course.findById(req.body.courseId);if(!course)return res.status(404).json({message:'Course not found'});const enrollment=await Enrollment.findOneAndUpdate({studentId:req.user._id,courseId:course._id},{status:'active'},{new:true,upsert:true,setDefaultsOnInsert:true});res.status(201).json({enrollment})}catch(e){next(e)}});
+r.delete('/:id',authenticate,allow('student'),async(req,res,next)=>{try{const x=await Enrollment.findOneAndDelete({_id:req.params.id,studentId:req.user._id});if(!x)return res.status(404).json({message:'Enrollment not found'});res.status(204).end()}catch(e){next(e)}});export default r;

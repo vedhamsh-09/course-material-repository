@@ -1,0 +1,1 @@
+import app from './app.js'; import {connectDb} from './config/db.js'; const port=process.env.PORT||5000; const start=()=>app.listen(port,()=>console.log(`API running on ${port}`)); process.env.MONGODB_URI?connectDb().then(start).catch(err=>{console.error(err);process.exit(1)}):start();
